@@ -1,0 +1,9 @@
+{
+  "name": "portrait-retro",
+  "version": "0.1.0",
+  "description": "Un mage en pixel art qui parle pendant que Claude répond",
+  "author": { "name": "TsKyrk" },
+  "repository": "https://github.com/TsKyrk/claude-avatar",
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}

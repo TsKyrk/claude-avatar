@@ -1,0 +1,6 @@
+{
+  "name": "claude-avatar",
+  "description": "Un portrait animé façon vieux jeux vidéo pour Claude Code",
+  "owner": { "name": "TsKyrk" },
+  "plugins": [{ "name": "portrait-retro", "source": "./" }]
+}
