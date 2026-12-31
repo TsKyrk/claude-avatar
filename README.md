@@ -15,8 +15,8 @@ animated portraits of old video games. The interface is in French.*
   défilent.
 - **Le reste du temps** : il cligne des yeux.
 
-Le mod fonctionne en local : il n'appelle aucun service et n'enregistre rien
-hors de la session. Il n'a pas de voix.
+Le mod fonctionne en local : il n'appelle aucun service. D'une session à l'autre,
+il ne garde qu'un réglage : la voix activée ou non.
 
 ## Installation
 
@@ -76,6 +76,20 @@ l'avertissement s'affiche toujours. Le code à relire est dans
 L'affichage dans le terminal n'est couvert que par les tests automatiques. Le mod
 ne fonctionne pas dans les conversations classiques de claude.ai.
 
+## La voix
+
+Sous Windows, le mage peut lire le début de ses réponses. Il est muet au départ :
+tapez `/voix` pour l'activer, et de nouveau pour le faire taire. Une nouvelle
+demande lui coupe aussi la parole.
+
+- Il lit 400 caractères au plus, sans le code, les tableaux ni les liens.
+- Il prend la voix « Microsoft Paul », sinon une autre voix française installée
+  dans Windows.
+- Quand la voix est activée, le mod lance `powershell.exe`, qui utilise la
+  synthèse vocale de Windows. Le texte lui est transmis par l'entrée standard :
+  il n'est ni exécuté, ni enregistré, ni envoyé sur le réseau. Le programme lancé
+  est écrit en entier dans [`hooks/voix.ts`](hooks/voix.ts).
+
 ## Développement
 
 ```
@@ -86,6 +100,7 @@ claude plugin test .
 
 - `hooks/sprite.ts` : le dessin, les expressions et l'image animée.
 - `hooks/mage.tsx` : l'animation pour l'application et le terminal.
+- `hooks/voix.ts` : le choix du texte lu et la lecture sous Windows.
 - `hooks/register.tsx` : le lien avec Claude Code (humeurs, durées, emplacements).
 
 ## Licence

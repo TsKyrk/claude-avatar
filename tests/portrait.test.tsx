@@ -1,4 +1,7 @@
 import { expect, mock, test } from 'claude-code/testing'
+import type { TestBody } from 'claude-code/testing'
+
+import { spokenTextOf } from '../hooks/voix'
 
 const PANE = {
   plugin: 'mage',
@@ -173,4 +176,91 @@ test('le mage réfléchit pendant un outil, après avoir fini de parler', async 
   await clock.advance(5100)
   expect(await says(/réfléchit/)).toBeDefined()
   await ui.unmount()
+})
+
+// Un faux lecteur : il annonce le son, puis attend qu'on le laisse finir.
+const fakeReader = (on: Parameters<TestBody>[1], code = 0) => {
+  const seen = { texts: [] as string[], closed: 0, finish: () => {} }
+  let step = 0
+  on('process.open', () => {
+    step = 0
+
+    return { value: { pid: 1 } }
+  })
+  on('process.send', (_, e) => {
+    seen.texts.push(e.text)
+
+    return { value: undefined }
+  })
+  on('process.end', () => ({ value: undefined }))
+  on('process.close', () => {
+    seen.closed++
+
+    return { value: undefined }
+  })
+  on('process.read', async () => {
+    if (code === 0 && step++ === 0)
+      return { value: { stream: 'stdout', text: 'son' } } as never
+    if (code === 0) await new Promise<void>(done => (seen.finish = done))
+
+    return { value: { exit: { code, signal: null } } } as never
+  })
+
+  return seen
+}
+
+const answers = async ($: Parameters<TestBody>[0], turnId: string, answer: string) => {
+  await $.turn.start({ text: 'salut', turnId })
+  await $.turn.complete({ turnId, reason: 'answer', answer } as never)
+}
+
+test('avec la voix, la bouche suit le son et une demande le coupe', async ($, on) => {
+  const clock = mock.clock(on)
+  mock.store(on, { voix: true })
+  on('turn.start', (_, e) => ({ turnId: e.turnId }))
+  on('turn.complete', () => ({ text: '' }))
+  const voice = fakeReader(on)
+  const ui = await $.ui.mount({ ...BAND, surface: 'vscode' })
+  const says = (text: RegExp) => ui.find({ type: 'Text', text })
+
+  await answers($, 't1', '**Voilà** le `code` :\n```js\nrm()\n```')
+  await clock.settle()
+  expect(voice.texts).toEqual(['Voilà le code :'])
+  // Bien après les 5 secondes, il parle tant que le son dure.
+  await clock.advance(20000)
+  expect(await says(/parle/)).toBeDefined()
+  voice.finish()
+  await clock.settle()
+  expect(await says(/écoute/)).toBeDefined()
+
+  await answers($, 't2', 'Encore.')
+  await clock.settle()
+  await $.turn.start({ text: 'stop', turnId: 't3' })
+  await clock.settle()
+  expect(voice.closed).toBe(1)
+  expect(await says(/réfléchit/)).toBeDefined()
+  await ui.unmount()
+})
+
+test('sans /voix, rien n’est lu ; une panne est dite et ne l’active pas', async ($, on) => {
+  mock.clock(on)
+  mock.store(on, {})
+  on('turn.start', (_, e) => ({ turnId: e.turnId }))
+  on('turn.complete', () => ({ text: '' }))
+  const voice = fakeReader(on, 3)
+
+  await answers($, 't1', 'Bonjour.')
+  expect(voice.texts).toEqual([])
+  const said = await $.command.run({ command: 'voix', args: '' } as never)
+  expect(said.text).toMatch(/Aucune voix française/)
+  // Toujours muet : seule la phrase d'essai de /voix a été envoyée.
+  await answers($, 't2', 'Encore.')
+  expect(voice.texts).toHaveLength(1)
+})
+
+test('le texte lu est court, sans code, tableau ni lien', () => {
+  expect(spokenTextOf('## Titre\n- [ici](https://a.b)\n\n| a |\n|---|\n| 1 |\nmon_nom 🎉')).toBe('Titre. ici. mon_nom.')
+  expect(spokenTextOf('```\nseul\n```')).toBe('')
+  const long = spokenTextOf('Une phrase de plus. '.repeat(60))
+  expect(long.length <= 400 && long.endsWith('plus.')).toBe(true)
 })
