@@ -41,6 +41,20 @@ Dans l'application de bureau : **+** à côté de la zone de saisie, puis
 Ouvrez ensuite une nouvelle session. Dans VS Code, rechargez d'abord la fenêtre
 (**Developer: Reload Window**).
 
+### L'avertissement à l'installation
+
+Claude Code peut afficher ce message :
+
+> A hook may approve or rewrite every tool call before you're asked.
+> Couldn't check what this hook does
+
+Il ne vient pas du mage en particulier : avec Claude Code 2.1.358, un mod vide
+le déclenche aussi, car Claude Code n'a pas pu analyser son code. Le mage
+n'approuve et ne modifie aucun appel d'outil. Depuis la 0.1.1, il ne les écoute
+même plus ; contrairement à ce qu'annonce le commit de cette version,
+l'avertissement s'affiche toujours. Le code à relire est dans
+[`hooks/register.tsx`](hooks/register.tsx).
+
 ## Où apparaît le mage
 
 | | Emplacement | Bouche | `/portrait` |
