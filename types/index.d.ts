@@ -4,6 +4,6 @@ export type Face = { mood: Mood; count: number; tail: string }
 
 declare module 'claude-code' {
   interface PluginState {
-    'portrait-retro': { face: Shaped<Face>; isHidden: boolean }
+    mage: { face: Shaped<Face>; isHidden: boolean }
   }
 }

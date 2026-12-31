@@ -1,9 +1,9 @@
 import { expect, mock, test } from 'claude-code/testing'
 
 const PANE = {
-  plugin: 'portrait-retro',
+  plugin: 'mage',
   component: 'Pane',
-  requestId: 'portrait-retro',
+  requestId: 'mage',
   props: {
     title: 'Mage',
     isFocused: false,
@@ -89,7 +89,7 @@ test('VS Code reçoit une image animée propre à chaque humeur', async ($, on) 
 })
 
 const BAND = {
-  plugin: 'portrait-retro',
+  plugin: 'mage',
   component: 'AbovePrompt',
   requestId: 'above-prompt',
   props: {
@@ -117,7 +117,7 @@ test('dans VS Code le mage est au-dessus de la saisie, sans panneau', async ($, 
   await $.session.attach({ surface: 'vscode', clientId: 'v' })
   expect(opened).toEqual([])
   await $.session.attach({ surface: 'desktop', clientId: 'd' })
-  expect(opened).toEqual(['portrait-retro'])
+  expect(opened).toEqual(['mage'])
 
   const ui = await $.ui.mount({ ...BAND, surface: 'vscode' })
   expect(await ui.find({ type: 'Svg' })).toBeDefined()

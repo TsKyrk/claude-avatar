@@ -26,13 +26,13 @@ Il faut une version récente de Claude Code. Le mod est développé avec la
 Dans une session Claude Code en terminal :
 
 ```
-/plugin install portrait-retro --marketplace TsKyrk/claude-avatar
+/plugin install mage --marketplace TsKyrk/claude-avatar
 ```
 
 Depuis un shell :
 
 ```
-claude plugin install portrait-retro --marketplace TsKyrk/claude-avatar
+claude plugin install mage --marketplace TsKyrk/claude-avatar
 ```
 
 Dans l'application de bureau : **+** à côté de la zone de saisie, puis
@@ -40,6 +40,16 @@ Dans l'application de bureau : **+** à côté de la zone de saisie, puis
 
 Ouvrez ensuite une nouvelle session. Dans VS Code, rechargez d'abord la fenêtre
 (**Developer: Reload Window**).
+
+### Depuis la 0.1
+
+Le mod s'appelait `portrait-retro` avant la 0.2.0. Retirez l'ancien, puis installez
+`mage` comme ci-dessus :
+
+```
+claude plugin uninstall portrait-retro@claude-avatar
+claude plugin marketplace update claude-avatar
+```
 
 ### L'avertissement à l'installation
 

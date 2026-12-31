@@ -4,7 +4,7 @@ import type { EngineInterface, Register } from 'claude-code'
 import type { Face, Mood } from '../types'
 import { movingSvgOf, SIZE } from './sprite'
 
-const PANE = 'portrait-retro'
+const PANE = 'mage'
 const TITLE = 'Mage'
 const TAIL = 600
 const WRITE_EVERY_MS = 100
@@ -12,7 +12,7 @@ const WRITE_EVERY_MS = 100
 const TALK_AT_LEAST_MS = 5000
 
 const face = atom(
-  { plugin: 'portrait-retro', key: 'face' } as const,
+  { plugin: 'mage', key: 'face' } as const,
   { mood: 'idle', count: 0, tail: '' } as Face,
   { shape: 'face-1' },
 )
@@ -21,7 +21,7 @@ const face = atom(
 // à gauche, trois pixels d'écran pour un pixel du dessin.
 const BAND_SIDE = SIZE * 3
 const isHidden = atom(
-  { plugin: 'portrait-retro', key: 'isHidden' } as const,
+  { plugin: 'mage', key: 'isHidden' } as const,
   false,
 )
 
