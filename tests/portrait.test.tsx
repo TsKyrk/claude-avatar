@@ -154,3 +154,23 @@ test('une nouvelle demande ou une interruption coupe la parole', async ($, on) =
   expect(await says(/écoute/)).toBeDefined()
   await ui.unmount()
 })
+
+test('le mage réfléchit pendant un outil, après avoir fini de parler', async ($, on) => {
+  const clock = mock.clock(on)
+  on('turn.start', (_, e) => ({ turnId: e.turnId }))
+  on('turn.step', async function* (_, e) {
+    yield { kind: 'text', index: 0, text: 'Je regarde.' }
+    yield { kind: 'tool', index: 1, id: 'o1', name: 'Bash' } as never
+
+    return { turnId: e.turnId, index: e.index, answer: '', toolUses: [], stopReason: 'tool_use' } as never
+  })
+  const ui = await $.ui.mount({ ...BAND, surface: 'vscode' })
+  const says = (text: RegExp) => ui.find({ type: 'Text', text })
+
+  await $.turn.start({ text: 'salut', turnId: 't1' })
+  for await (const _ of $.turn.step({ turnId: 't1', index: 0, model: 'm', messageCount: 1 }));
+  expect(await says(/parle/)).toBeDefined()
+  await clock.advance(5100)
+  expect(await says(/réfléchit/)).toBeDefined()
+  await ui.unmount()
+})

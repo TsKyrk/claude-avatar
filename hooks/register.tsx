@@ -131,6 +131,7 @@ export const register: Register = on => {
           heard = ''
           wroteAt = Date.now()
         }
+        // L'appel d'un outil se lit ici, sans écouter l'outil lui-même.
       } else if (
         isSaying &&
         (chunk.kind === 'thinking' || chunk.kind === 'tool')
@@ -144,13 +145,6 @@ export const register: Register = on => {
     if (heard !== '') speak($, heard)
 
     return await stream.result
-  })
-
-  // Entre deux étapes, un outil tourne : le mage réfléchit.
-  on('tool.call', async ($, e, next) => {
-    if (e.agentId === undefined) quiet($, 'think')
-
-    return next(e)
   })
 
   on('turn.complete', async ($, e, next) => {
